@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">快记</string>
+
+    <!-- 底部导航 -->
+    <string name="nav_records">记录</string>
+    <string name="nav_create">新建</string>
+    <string name="nav_profile">我的</string>
+
+    <!-- 首页 -->
+    <string name="empty_records">暂无记录</string>
+    <string name="empty_records_hint">点击下方"新建"导入文件开始总结</string>
+
+    <!-- 新建页 -->
+    <string name="import_file">导入文件</string>
+    <string name="click_to_select">点击选择文件</string>
+    <string name="supported_formats">支持格式：TXT、Word、PDF</string>
+    <string name="format_txt">TXT 文本文件</string>
+    <string name="format_word">Word 文档 (.docx)</string>
+    <string name="format_pdf">PDF 文档</string>
+
+    <!-- 详情页 -->
+    <string name="ai_summary">AI 总结</string>
+    <string name="original_text">原文内容</string>
+    <string name="delete">删除</string>
+    <string name="delete_confirm_title">确认删除</string>
+    <string name="delete_confirm_message">确定要删除这条记录吗？</string>
+    <string name="cancel">取消</string>
+    <string name="confirm">确定</string>
+
+    <!-- 设置页 -->
+    <string name="settings">设置</string>
+    <string name="api_config">API 配置</string>
+    <string name="openai_api_key">OpenAI API Key</string>
+    <string name="api_key_hint">请输入您的 API Key</string>
+    <string name="api_key_saved">API Key 已保存</string>
+    <string name="about">关于</string>
+    <string name="version">版本</string>
+
+    <!-- 状态 -->
+    <string name="status_parsing">解析中...</string>
+    <string name="status_summarizing">总结中...</string>
+    <string name="status_completed">已完成</string>
+    <string name="status_failed">失败</string>
+
+    <!-- 错误提示 -->
+    <string name="error_no_api_key">请先在设置中配置 API Key</string>
+    <string name="error_file_parse">文件解析失败，请检查文件格式</string>
+    <string name="error_network">网络异常，请重试</string>
+    <string name="error_api">API 调用失败，请重试</string>
+    <string name="error_unknown">未知错误</string>
+
+    <!-- 时间格式 -->
+    <string name="time_today">今天 %s</string>
+    <string name="time_yesterday">昨天 %s</string>
+    <string name="time_days_ago">%d天前</string>
+
+    <!-- 我的页面 -->
+    <string name="total_records">总记录数</string>
+    <string name="go_to_settings">前往设置</string>
+</resources>

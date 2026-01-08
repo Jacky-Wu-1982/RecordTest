@@ -1,0 +1,41 @@
+package com.kuaiji.app.util;
+
+/**
+ * 常量定义
+ */
+public class Constants {
+
+    // SharedPreferences
+    public static final String PREF_NAME = "kuaiji_prefs";
+    public static final String PREF_API_KEY = "openai_api_key";
+
+    // OpenAI API
+    //public static final String OPENAI_BASE_URL = "https://api.openai.com/";
+    public static final String OPENAI_BASE_URL = "https://yunwu.ai";
+    public static final String OPENAI_MODEL = "claude-opus-4-5-20251101";
+    public static final int OPENAI_MAX_TOKENS = 2000;
+
+    // 文件类型
+    public static final String FILE_TYPE_TXT = "FILE_TXT";
+    public static final String FILE_TYPE_WORD = "FILE_WORD";
+    public static final String FILE_TYPE_PDF = "FILE_PDF";
+
+    // 记录状态
+    public static final String STATUS_PARSING = "PARSING";
+    public static final String STATUS_SUMMARIZING = "SUMMARIZING";
+    public static final String STATUS_COMPLETED = "COMPLETED";
+    public static final String STATUS_FAILED = "FAILED";
+
+    // Intent 额外数据
+    public static final String EXTRA_RECORD_ID = "record_id";
+
+    // 文本处理
+    public static final int MAX_TEXT_LENGTH = 10000; // 单次发送最大文本长度
+
+    // 总结 Prompt
+    public static final String SUMMARY_PROMPT = "请对以下文本进行总结，以要点列表的形式输出，每个要点简洁明了：\n\n";
+
+    private Constants() {
+        // 防止实例化
+    }
+}

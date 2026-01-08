@@ -58,4 +58,27 @@
     <!-- 我的页面 -->
     <string name="total_records">总记录数</string>
     <string name="go_to_settings">前往设置</string>
+
+    <!-- 录音功能 -->
+    <string name="recording">录音</string>
+    <string name="recording_ready">点击开始录音</string>
+    <string name="recording_in_progress">录音中...</string>
+    <string name="recording_paused">已暂停</string>
+    <string name="start_recording">开始录音</string>
+    <string name="pause">暂停</string>
+    <string name="resume">继续</string>
+    <string name="stop">停止</string>
+    <string name="saving">正在保存...</string>
+    <string name="recording_complete">录音完成</string>
+    <string name="recording_failed">录音失败</string>
+    <string name="max_duration_reached">已达到最大录音时长</string>
+    <string name="approaching_limit">录音时长即将达到上限</string>
+    <string name="permission_denied">需要录音权限才能使用此功能</string>
+    <string name="go_to_permission_settings">前往设置开启权限</string>
+    <string name="tab_documents">文档总结</string>
+    <string name="tab_recordings">录音记录</string>
+    <string name="empty_recordings">暂无录音</string>
+    <string name="empty_recordings_hint">点击"新建"开始录音</string>
+    <string name="delete_recording_title">删除录音</string>
+    <string name="delete_recording_message">确定要删除这条录音吗？删除后将无法恢复。</string>
 </resources>

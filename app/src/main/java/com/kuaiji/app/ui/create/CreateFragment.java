@@ -23,6 +23,7 @@ import com.kuaiji.app.parser.FileParserFactory;
 import com.kuaiji.app.repository.SummaryRepository;
 import com.kuaiji.app.ui.detail.DetailActivity;
 import com.kuaiji.app.ui.main.MainActivity;
+import com.kuaiji.app.ui.recording.RecordingActivity;
 import com.kuaiji.app.util.Constants;
 import com.kuaiji.app.util.FileUtils;
 import com.kuaiji.app.util.PreferenceManager;
@@ -36,6 +37,7 @@ import java.util.concurrent.Executors;
 public class CreateFragment extends Fragment {
 
     private LinearLayout btnImport;
+    private LinearLayout btnRecord;
     private LinearLayout loadingView;
     private TextView tvLoadingStatus;
 
@@ -80,10 +82,12 @@ public class CreateFragment extends Fragment {
 
     private void initViews(View view) {
         btnImport = view.findViewById(R.id.btn_import);
+        btnRecord = view.findViewById(R.id.btn_record);
         loadingView = view.findViewById(R.id.loading_view);
         tvLoadingStatus = view.findViewById(R.id.tv_loading_status);
 
         btnImport.setOnClickListener(v -> openFilePicker());
+        btnRecord.setOnClickListener(v -> openRecording());
     }
 
     private void initData() {
@@ -108,6 +112,14 @@ public class CreateFragment extends Fragment {
         intent.putExtra(Intent.EXTRA_MIME_TYPES, FileUtils.getSupportedMimeTypes());
 
         filePickerLauncher.launch(intent);
+    }
+
+    /**
+     * 打开录音页面
+     */
+    private void openRecording() {
+        Intent intent = new Intent(requireContext(), RecordingActivity.class);
+        startActivity(intent);
     }
 
     /**

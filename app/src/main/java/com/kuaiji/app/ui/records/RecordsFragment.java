@@ -1,37 +1,32 @@
 package com.kuaiji.app.ui.records;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.viewpager2.adapter.FragmentStateAdapter;
+import androidx.viewpager2.widget.ViewPager2;
 
+import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
 import com.kuaiji.app.R;
-import com.kuaiji.app.data.local.entity.SummaryRecord;
-import com.kuaiji.app.repository.SummaryRepository;
-import com.kuaiji.app.ui.detail.DetailActivity;
-import com.kuaiji.app.util.Constants;
-
-import java.util.List;
+import com.kuaiji.app.ui.audio.AudioListFragment;
 
 /**
  * 记录列表 Fragment
+ * 包含文档总结和录音记录两个 Tab
  */
 public class RecordsFragment extends Fragment {
 
-    private RecyclerView recyclerView;
-    private View emptyView;
-    private ProgressBar progressBar;
+    private TabLayout tabLayout;
+    private ViewPager2 viewPager;
 
-    private RecordsAdapter adapter;
-    private SummaryRepository repository;
+    private SummaryListFragment summaryListFragment;
+    private AudioListFragment audioListFragment;
 
     @Nullable
     @Override
@@ -45,64 +40,33 @@ public class RecordsFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         initViews(view);
-        initData();
-        loadData();
+        setupViewPager();
     }
 
     private void initViews(View view) {
-        recyclerView = view.findViewById(R.id.recycler_view);
-        emptyView = view.findViewById(R.id.empty_view);
-        progressBar = view.findViewById(R.id.progress_bar);
-
-        // 设置 RecyclerView
-        recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        adapter = new RecordsAdapter(requireContext());
-        recyclerView.setAdapter(adapter);
-
-        // 点击事件
-        adapter.setOnItemClickListener(record -> {
-            Intent intent = new Intent(requireContext(), DetailActivity.class);
-            intent.putExtra(Constants.EXTRA_RECORD_ID, record.getId());
-            startActivity(intent);
-        });
+        tabLayout = view.findViewById(R.id.tab_layout);
+        viewPager = view.findViewById(R.id.view_pager);
     }
 
-    private void initData() {
-        repository = new SummaryRepository(requireContext());
-    }
+    private void setupViewPager() {
+        // 创建 Fragment 实例
+        summaryListFragment = new SummaryListFragment();
+        audioListFragment = new AudioListFragment();
 
-    private void loadData() {
-        progressBar.setVisibility(View.VISIBLE);
+        // 设置 ViewPager 适配器
+        viewPager.setAdapter(new RecordsPagerAdapter(this));
 
-        repository.getAllRecords(new SummaryRepository.DataCallback<List<SummaryRecord>>() {
-            @Override
-            public void onSuccess(List<SummaryRecord> data) {
-                progressBar.setVisibility(View.GONE);
-
-                if (data == null || data.isEmpty()) {
-                    showEmpty();
-                } else {
-                    showData(data);
-                }
+        // 关联 TabLayout 和 ViewPager
+        new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
+            switch (position) {
+                case 0:
+                    tab.setText(R.string.tab_documents);
+                    break;
+                case 1:
+                    tab.setText(R.string.tab_recordings);
+                    break;
             }
-
-            @Override
-            public void onError(String error) {
-                progressBar.setVisibility(View.GONE);
-                showEmpty();
-            }
-        });
-    }
-
-    private void showEmpty() {
-        recyclerView.setVisibility(View.GONE);
-        emptyView.setVisibility(View.VISIBLE);
-    }
-
-    private void showData(List<SummaryRecord> data) {
-        recyclerView.setVisibility(View.VISIBLE);
-        emptyView.setVisibility(View.GONE);
-        adapter.setData(data);
+        }).attach();
     }
 
     /**
@@ -110,7 +74,49 @@ public class RecordsFragment extends Fragment {
      */
     public void refreshData() {
         if (isAdded()) {
-            loadData();
+            if (summaryListFragment != null) {
+                summaryListFragment.refreshData();
+            }
+            if (audioListFragment != null) {
+                audioListFragment.refreshData();
+            }
+        }
+    }
+
+    /**
+     * 切换到录音 Tab
+     */
+    public void switchToRecordings() {
+        if (viewPager != null) {
+            viewPager.setCurrentItem(1, true);
+        }
+    }
+
+    /**
+     * ViewPager 适配器
+     */
+    private class RecordsPagerAdapter extends FragmentStateAdapter {
+
+        public RecordsPagerAdapter(@NonNull Fragment fragment) {
+            super(fragment);
+        }
+
+        @NonNull
+        @Override
+        public Fragment createFragment(int position) {
+            switch (position) {
+                case 0:
+                    return summaryListFragment;
+                case 1:
+                    return audioListFragment;
+                default:
+                    return summaryListFragment;
+            }
+        }
+
+        @Override
+        public int getItemCount() {
+            return 2;
         }
     }
 }

@@ -9,7 +9,6 @@ import com.kuaiji.app.data.local.SummaryRecordDao;
 import com.kuaiji.app.data.local.entity.SummaryRecord;
 import com.kuaiji.app.data.remote.OpenAiService;
 import com.kuaiji.app.util.Constants;
-import com.kuaiji.app.util.PreferenceManager;
 
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -22,13 +21,11 @@ import java.util.concurrent.Executors;
 public class SummaryRepository {
 
     private final SummaryRecordDao dao;
-    private final PreferenceManager prefManager;
     private final ExecutorService executor;
     private final Handler mainHandler;
 
     public SummaryRepository(Context context) {
         this.dao = AppDatabase.getInstance(context).summaryRecordDao();
-        this.prefManager = new PreferenceManager(context);
         this.executor = Executors.newFixedThreadPool(2);
         this.mainHandler = new Handler(Looper.getMainLooper());
     }
@@ -167,15 +164,9 @@ public class SummaryRepository {
      * 调用 OpenAI 生成总结
      */
     public void generateSummary(long recordId, String text, DataCallback<String> callback) {
-        String apiKey = prefManager.getApiKey();
-        if (apiKey == null || apiKey.isEmpty()) {
-            callback.onError("请先配置 API Key");
-            return;
-        }
-
         executor.execute(() -> {
             try {
-                OpenAiService service = new OpenAiService(apiKey);
+                OpenAiService service = new OpenAiService();
                 String summary = service.summarizeSync(text);
 
                 // 保存到数据库
@@ -194,12 +185,6 @@ public class SummaryRepository {
      * 完整处理流程：解析文件 + 生成总结
      */
     public void processFile(long recordId, String text, ProcessCallback callback) {
-        String apiKey = prefManager.getApiKey();
-        if (apiKey == null || apiKey.isEmpty()) {
-            callback.onError("请先配置 API Key");
-            return;
-        }
-
         executor.execute(() -> {
             try {
                 // 1. 更新原文
@@ -207,7 +192,7 @@ public class SummaryRepository {
                 mainHandler.post(callback::onParsed);
 
                 // 2. 生成总结
-                OpenAiService service = new OpenAiService(apiKey);
+                OpenAiService service = new OpenAiService();
                 String summary = service.summarizeSync(text);
 
                 // 3. 保存总结

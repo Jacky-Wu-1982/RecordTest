@@ -22,10 +22,8 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class OpenAiService {
 
     private final OpenAiApi api;
-    private final String apiKey;
 
-    public OpenAiService(String apiKey) {
-        this.apiKey = apiKey;
+    public OpenAiService() {
 
         // 日志拦截器
         HttpLoggingInterceptor loggingInterceptor = new HttpLoggingInterceptor();
@@ -66,7 +64,7 @@ public class OpenAiService {
         );
 
         // 发送请求
-        api.createChatCompletion("Bearer " + apiKey, request)
+        api.createChatCompletion("Bearer " + Constants.SILICONFLOW_API_KEY, request)
                 .enqueue(new Callback<ChatResponse>() {
                     @Override
                     public void onResponse(Call<ChatResponse> call, Response<ChatResponse> response) {
@@ -119,7 +117,7 @@ public class OpenAiService {
         );
 
         // 同步执行
-        Response<ChatResponse> response = api.createChatCompletion("Bearer " + apiKey, request).execute();
+        Response<ChatResponse> response = api.createChatCompletion("Bearer " + Constants.SILICONFLOW_API_KEY, request).execute();
 
         if (response.isSuccessful() && response.body() != null) {
             ChatResponse body = response.body();

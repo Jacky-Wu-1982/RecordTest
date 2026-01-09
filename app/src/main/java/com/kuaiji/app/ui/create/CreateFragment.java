@@ -26,7 +26,6 @@ import com.kuaiji.app.ui.main.MainActivity;
 import com.kuaiji.app.ui.recording.RecordingActivity;
 import com.kuaiji.app.util.Constants;
 import com.kuaiji.app.util.FileUtils;
-import com.kuaiji.app.util.PreferenceManager;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -42,7 +41,6 @@ public class CreateFragment extends Fragment {
     private TextView tvLoadingStatus;
 
     private SummaryRepository repository;
-    private PreferenceManager prefManager;
     private ExecutorService executor;
 
     private ActivityResultLauncher<Intent> filePickerLauncher;
@@ -92,7 +90,6 @@ public class CreateFragment extends Fragment {
 
     private void initData() {
         repository = new SummaryRepository(requireContext());
-        prefManager = new PreferenceManager(requireContext());
         executor = Executors.newSingleThreadExecutor();
     }
 
@@ -100,12 +97,6 @@ public class CreateFragment extends Fragment {
      * 打开文件选择器
      */
     private void openFilePicker() {
-        // 检查 API Key
-        if (!prefManager.hasApiKey()) {
-            Toast.makeText(requireContext(), R.string.error_no_api_key, Toast.LENGTH_LONG).show();
-            return;
-        }
-
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");

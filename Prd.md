@@ -1,10 +1,58 @@
 # 快记 - 产品需求文档 (PRD)
 
-> 版本：V2.0 | 更新日期：2026-01-08
+> 版本：V2.1 | 更新日期：2026-01-09
 
 ---
 
 ## 版本更新记录
+
+### V2.1 - AI 后台切换 (2026-01-09)
+
+#### 功能变更概述
+
+| 变更项 | 变更前 | 变更后 |
+|--------|--------|--------|
+| **AI 服务商** | yunwu.ai (第三方代理) | 硅基流动 SiliconFlow |
+| **AI 模型** | Claude Opus | DeepSeek-V3.2-Exp |
+| **API Key 管理** | 用户手动输入配置 | 内置硬编码，无需配置 |
+| **Max Tokens** | 2000 | 4096 |
+
+#### 用户体验变化
+
+```
+变更前：
+  - 首次使用需进入设置页配置 API Key
+  - 导入文件时检查 API Key 是否已配置
+  - 设置页显示 API 配置卡片
+
+变更后：
+  - 开箱即用，无需任何配置
+  - 直接导入文件即可使用
+  - 设置页仅保留"关于"信息
+```
+
+#### 技术架构变更
+
+| 组件 | 变更说明 |
+|------|----------|
+| `Constants.java` | API 地址改为 `api.siliconflow.cn`，模型改为 `deepseek-ai/DeepSeek-V3.2-Exp`，新增硬编码 API Key |
+| `OpenAiService.java` | 移除构造函数 apiKey 参数，直接使用 Constants 中的硬编码 Key |
+| `SummaryRepository.java` | 移除 PreferenceManager 依赖，移除 API Key 验证逻辑 |
+| `CreateFragment.java` | 移除导入前的 API Key 检查 |
+| `SettingsActivity.java` | 移除 API Key 输入相关逻辑 |
+| `activity_settings.xml` | 移除 API 配置卡片 UI |
+
+#### API 兼容性说明
+
+硅基流动 API 完全兼容 OpenAI Chat Completions 格式：
+- **端点**: `POST /v1/chat/completions` (相同)
+- **认证**: `Authorization: Bearer {API_KEY}` (相同)
+- **请求体**: model, messages, max_tokens, temperature (兼容)
+- **响应体**: choices[].message.content (兼容)
+
+无需修改的文件：`OpenAiApi.java`, `ChatRequest.java`, `ChatResponse.java`
+
+---
 
 ### V2.0 - 录音功能 (2026-01-08)
 

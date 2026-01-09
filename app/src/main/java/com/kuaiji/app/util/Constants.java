@@ -11,11 +11,11 @@ public class Constants {
     public static final String PREF_NAME = "kuaiji_prefs";
     public static final String PREF_API_KEY = "openai_api_key";
 
-    // OpenAI API
-    //public static final String OPENAI_BASE_URL = "https://api.openai.com/";
-    public static final String OPENAI_BASE_URL = "https://yunwu.ai";
-    public static final String OPENAI_MODEL = "claude-opus-4-5-20251101";
-    public static final int OPENAI_MAX_TOKENS = 2000;
+    // 硅基流动 API (SiliconFlow)
+    public static final String OPENAI_BASE_URL = "https://api.siliconflow.cn/";
+    public static final String OPENAI_MODEL = "deepseek-ai/DeepSeek-V3.2-Exp";
+    public static final String SILICONFLOW_API_KEY = "sk-eohqurigzurxresmeybdsgrhgzphebnnbocgwqckhbazgbnl";
+    public static final int OPENAI_MAX_TOKENS = 4096;
 
     // 文件类型
     public static final String FILE_TYPE_TXT = "FILE_TXT";

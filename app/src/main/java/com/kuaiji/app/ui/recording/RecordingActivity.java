@@ -26,6 +26,7 @@ import com.kuaiji.app.R;
 import com.kuaiji.app.data.local.entity.AudioRecord;
 import com.kuaiji.app.repository.AudioRepository;
 import com.kuaiji.app.service.RecordingService;
+import com.kuaiji.app.ui.detail.AudioDetailActivity;
 import com.kuaiji.app.util.Constants;
 
 /**
@@ -272,6 +273,26 @@ public class RecordingActivity extends AppCompatActivity implements RecordingSer
         loadingView.setVisibility(View.GONE);
     }
 
+    private void showSummarizeDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.generate_summary_question)
+                .setMessage(R.string.generate_summary_message)
+                .setPositiveButton(R.string.summarize, (dialog, which) -> {
+                    // 跳转到详情页并自动开始总结
+                    Intent intent = new Intent(this, AudioDetailActivity.class);
+                    intent.putExtra(Constants.EXTRA_AUDIO_ID, currentRecordId);
+                    intent.putExtra("start_summarize", true);
+                    startActivity(intent);
+                    finish();
+                })
+                .setNegativeButton(R.string.later, (dialog, which) -> {
+                    Toast.makeText(this, R.string.recording_complete, Toast.LENGTH_SHORT).show();
+                    finish();
+                })
+                .setCancelable(false)
+                .show();
+    }
+
     // ========== RecordingListener 回调 ==========
 
     @Override
@@ -289,8 +310,7 @@ public class RecordingActivity extends AppCompatActivity implements RecordingSer
                     break;
                 case COMPLETED:
                     hideLoading();
-                    Toast.makeText(this, R.string.recording_complete, Toast.LENGTH_SHORT).show();
-                    finish();
+                    showSummarizeDialog();
                     break;
                 case ERROR:
                     hideLoading();

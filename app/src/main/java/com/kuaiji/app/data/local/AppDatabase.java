@@ -12,7 +12,7 @@ import com.kuaiji.app.data.local.entity.SummaryRecord;
 /**
  * 应用数据库
  */
-@Database(entities = {SummaryRecord.class, AudioRecord.class}, version = 2, exportSchema = false)
+@Database(entities = {SummaryRecord.class, AudioRecord.class}, version = 3, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static final String DATABASE_NAME = "kuaiji_database";

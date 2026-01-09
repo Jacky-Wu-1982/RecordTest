@@ -110,11 +110,23 @@
             android:gravity="end"
             android:orientation="horizontal">
 
+            <!-- 总结按钮 -->
+            <TextView
+                android:id="@+id/btn_summarize"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:padding="@dimen/spacing_sm"
+                android:text="@string/summarize"
+                android:textColor="@color/primary"
+                android:textSize="@dimen/text_caption" />
+
             <!-- 删除按钮 -->
             <TextView
                 android:id="@+id/btn_delete"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_md"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:padding="@dimen/spacing_sm"
                 android:text="@string/delete"

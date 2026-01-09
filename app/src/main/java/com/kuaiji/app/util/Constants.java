@@ -33,6 +33,14 @@ public class Constants {
     public static final String STATUS_RECORDING = "RECORDING";
     public static final String STATUS_ENCODING = "ENCODING";
 
+    // 录音总结状态
+    public static final String STATUS_TRANSCRIBING = "TRANSCRIBING";
+    public static final String STATUS_SUMMARY_COMPLETED = "SUMMARY_COMPLETED";
+    public static final String STATUS_SUMMARY_FAILED = "SUMMARY_FAILED";
+
+    // 语音转文字模型
+    public static final String TRANSCRIPTION_MODEL = "FunAudioLLM/SenseVoiceSmall";
+
     // Intent 额外数据
     public static final String EXTRA_RECORD_ID = "record_id";
     public static final String EXTRA_AUDIO_ID = "audio_id";

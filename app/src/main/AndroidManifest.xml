@@ -64,6 +64,12 @@
             android:parentActivityName=".ui.main.MainActivity"
             android:screenOrientation="portrait" />
 
+        <!-- 录音详情页 V3.0 -->
+        <activity
+            android:name=".ui.detail.AudioDetailActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.main.MainActivity" />
+
         <!-- 录音服务 -->
         <service
             android:name=".service.RecordingService"

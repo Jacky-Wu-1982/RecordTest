@@ -20,6 +20,12 @@ public class AudioRecord {
     private long createdAt;         // 创建时间
     private long updatedAt;         // 更新时间
 
+    // V3.0 新增字段 - 录音总结
+    private String transcript;      // 转录文字（原文）
+    private String summary;         // AI 总结
+    private String summaryStatus;   // TRANSCRIBING/SUMMARIZING/SUMMARY_COMPLETED/SUMMARY_FAILED
+    private String errorMessage;    // 错误信息
+
     public AudioRecord() {
         this.createdAt = System.currentTimeMillis();
         this.updatedAt = System.currentTimeMillis();
@@ -139,5 +145,107 @@ public class AudioRecord {
      */
     public boolean isProcessing() {
         return "RECORDING".equals(status) || "ENCODING".equals(status);
+    }
+
+    // ========== V3.0 新增方法 - 录音总结相关 ==========
+
+    public String getTranscript() {
+        return transcript;
+    }
+
+    public void setTranscript(String transcript) {
+        this.transcript = transcript;
+    }
+
+    public String getSummary() {
+        return summary;
+    }
+
+    public void setSummary(String summary) {
+        this.summary = summary;
+    }
+
+    public String getSummaryStatus() {
+        return summaryStatus;
+    }
+
+    public void setSummaryStatus(String summaryStatus) {
+        this.summaryStatus = summaryStatus;
+    }
+
+    public String getErrorMessage() {
+        return errorMessage;
+    }
+
+    public void setErrorMessage(String errorMessage) {
+        this.errorMessage = errorMessage;
+    }
+
+    /**
+     * 是否有总结
+     */
+    public boolean hasSummary() {
+        return summary != null && !summary.isEmpty();
+    }
+
+    /**
+     * 是否正在转录
+     */
+    public boolean isTranscribing() {
+        return "TRANSCRIBING".equals(summaryStatus);
+    }
+
+    /**
+     * 是否正在生成总结
+     */
+    public boolean isSummarizing() {
+        return "SUMMARIZING".equals(summaryStatus);
+    }
+
+    /**
+     * 总结是否完成
+     */
+    public boolean isSummaryCompleted() {
+        return "SUMMARY_COMPLETED".equals(summaryStatus);
+    }
+
+    /**
+     * 总结是否失败
+     */
+    public boolean isSummaryFailed() {
+        return "SUMMARY_FAILED".equals(summaryStatus);
+    }
+
+    /**
+     * 是否正在处理总结（转录中或总结中）
+     */
+    public boolean isSummaryProcessing() {
+        return isTranscribing() || isSummarizing();
+    }
+
+    /**
+     * 获取转录预览（前100字）
+     */
+    public String getTranscriptPreview() {
+        if (transcript == null || transcript.isEmpty()) {
+            return "";
+        }
+        if (transcript.length() <= 100) {
+            return transcript;
+        }
+        return transcript.substring(0, 100) + "...";
+    }
+
+    /**
+     * 获取总结预览（前100字）
+     */
+    public String getSummaryPreview() {
+        if (summary == null || summary.isEmpty()) {
+            return "";
+        }
+        if (summary.length() <= 100) {
+            return summary;
+        }
+        return summary.substring(0, 100) + "...";
     }
 }

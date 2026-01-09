@@ -7,6 +7,8 @@ import android.os.Looper;
 import com.kuaiji.app.data.local.AppDatabase;
 import com.kuaiji.app.data.local.AudioRecordDao;
 import com.kuaiji.app.data.local.entity.AudioRecord;
+import com.kuaiji.app.data.remote.OpenAiService;
+import com.kuaiji.app.data.remote.TranscriptionService;
 import com.kuaiji.app.util.Constants;
 
 import java.io.File;
@@ -185,5 +187,93 @@ public class AudioRepository {
      */
     public String generateFilePath() {
         return new File(getRecordingsDir(), generateFileName()).getAbsolutePath();
+    }
+
+    // ========== V3.0 新增方法 - 录音总结相关 ==========
+
+    /**
+     * 转录和总结回调接口
+     */
+    public interface TranscribeSummaryCallback {
+        void onTranscribing();
+        void onTranscribed(String transcript);
+        void onSummarizing();
+        void onCompleted(String summary);
+        void onError(String error);
+    }
+
+    /**
+     * 更新总结状态
+     */
+    public void updateSummaryStatus(long id, String status, DataCallback<Void> callback) {
+        executor.execute(() -> {
+            try {
+                dao.updateSummaryStatus(id, status, System.currentTimeMillis());
+                mainHandler.post(() -> callback.onSuccess(null));
+            } catch (Exception e) {
+                mainHandler.post(() -> callback.onError(e.getMessage()));
+            }
+        });
+    }
+
+    /**
+     * 转录并总结录音
+     */
+    public void transcribeAndSummarize(long recordId, String filePath, TranscribeSummaryCallback callback) {
+        executor.execute(() -> {
+            try {
+                // Step 1: 更新状态为 TRANSCRIBING
+                dao.updateSummaryStatus(recordId, Constants.STATUS_TRANSCRIBING, System.currentTimeMillis());
+                mainHandler.post(callback::onTranscribing);
+
+                // Step 2: 调用语音转文字 API
+                TranscriptionService transcriptionService = new TranscriptionService();
+                String transcript = transcriptionService.transcribeSync(filePath);
+
+                // Step 3: 保存转录结果，更新状态为 SUMMARIZING
+                dao.updateTranscript(recordId, transcript, Constants.STATUS_SUMMARIZING, System.currentTimeMillis());
+                mainHandler.post(() -> {
+                    callback.onTranscribed(transcript);
+                    callback.onSummarizing();
+                });
+
+                // Step 4: 调用总结 API
+                OpenAiService openAiService = new OpenAiService();
+                String summary = openAiService.summarizeSync(transcript);
+
+                // Step 5: 保存总结结果
+                dao.updateSummary(recordId, summary, Constants.STATUS_SUMMARY_COMPLETED, System.currentTimeMillis());
+                mainHandler.post(() -> callback.onCompleted(summary));
+
+            } catch (Exception e) {
+                // 保存错误信息
+                dao.updateSummaryError(recordId, e.getMessage(), Constants.STATUS_SUMMARY_FAILED, System.currentTimeMillis());
+                mainHandler.post(() -> callback.onError(e.getMessage()));
+            }
+        });
+    }
+
+    /**
+     * 重新生成总结（已有转录文字）
+     */
+    public void regenerateSummary(long recordId, String transcript, DataCallback<String> callback) {
+        executor.execute(() -> {
+            try {
+                // 更新状态为 SUMMARIZING
+                dao.updateSummaryStatus(recordId, Constants.STATUS_SUMMARIZING, System.currentTimeMillis());
+
+                // 调用总结 API
+                OpenAiService openAiService = new OpenAiService();
+                String summary = openAiService.summarizeSync(transcript);
+
+                // 保存总结结果
+                dao.updateSummary(recordId, summary, Constants.STATUS_SUMMARY_COMPLETED, System.currentTimeMillis());
+                mainHandler.post(() -> callback.onSuccess(summary));
+
+            } catch (Exception e) {
+                dao.updateSummaryError(recordId, e.getMessage(), Constants.STATUS_SUMMARY_FAILED, System.currentTimeMillis());
+                mainHandler.post(() -> callback.onError(e.getMessage()));
+            }
+        });
     }
 }

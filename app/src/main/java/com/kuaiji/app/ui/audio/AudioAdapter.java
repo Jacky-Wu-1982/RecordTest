@@ -29,10 +29,15 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder> 
     private final AudioPlayer audioPlayer;
 
     private OnDeleteClickListener deleteListener;
+    private OnSummarizeClickListener summarizeListener;
     private int currentPlayingPosition = -1;
 
     public interface OnDeleteClickListener {
         void onDeleteClick(AudioRecord record);
+    }
+
+    public interface OnSummarizeClickListener {
+        void onSummarizeClick(AudioRecord record);
     }
 
     public AudioAdapter(Context context) {
@@ -50,6 +55,10 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder> 
 
     public void setOnDeleteClickListener(OnDeleteClickListener listener) {
         this.deleteListener = listener;
+    }
+
+    public void setOnSummarizeClickListener(OnSummarizeClickListener listener) {
+        this.summarizeListener = listener;
     }
 
     @NonNull
@@ -95,6 +104,7 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder> 
         private final ImageView btnPlay;
         private final SeekBar seekBar;
         private final TextView tvProgress;
+        private final TextView btnSummarize;
         private final View btnDelete;
 
         private boolean isPlaying = false;
@@ -108,9 +118,17 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder> 
             btnPlay = itemView.findViewById(R.id.btn_play);
             seekBar = itemView.findViewById(R.id.seek_bar);
             tvProgress = itemView.findViewById(R.id.tv_progress);
+            btnSummarize = itemView.findViewById(R.id.btn_summarize);
             btnDelete = itemView.findViewById(R.id.btn_delete);
 
             btnPlay.setOnClickListener(v -> togglePlayback());
+
+            btnSummarize.setOnClickListener(v -> {
+                int pos = getAdapterPosition();
+                if (pos != RecyclerView.NO_POSITION && summarizeListener != null) {
+                    summarizeListener.onSummarizeClick(records.get(pos));
+                }
+            });
 
             seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 @Override
@@ -153,6 +171,9 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder> 
                     TimeUtils.formatTime(record.getCreatedAt());
             tvInfo.setText(info);
 
+            // 更新总结按钮状态
+            updateSummarizeButton(record);
+
             // 检查是否是当前播放项
             boolean isCurrentPlaying = currentPlayingPosition == position;
             isPlaying = isCurrentPlaying && audioPlayer.isPlaying();
@@ -166,6 +187,25 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder> 
                 // 重置进度
                 seekBar.setProgress(0);
                 tvProgress.setText(formatTime(0) + "/" + formatTime(record.getDuration()));
+            }
+        }
+
+        private void updateSummarizeButton(AudioRecord record) {
+            if (record.isTranscribing() || record.isSummarizing()) {
+                // 处理中
+                btnSummarize.setText(R.string.processing);
+                btnSummarize.setEnabled(false);
+                btnSummarize.setTextColor(context.getResources().getColor(R.color.text_hint));
+            } else if (record.hasSummary()) {
+                // 已有总结
+                btnSummarize.setText(R.string.view_summary);
+                btnSummarize.setEnabled(true);
+                btnSummarize.setTextColor(context.getResources().getColor(R.color.primary));
+            } else {
+                // 无总结
+                btnSummarize.setText(R.string.summarize);
+                btnSummarize.setEnabled(true);
+                btnSummarize.setTextColor(context.getResources().getColor(R.color.primary));
             }
         }
 

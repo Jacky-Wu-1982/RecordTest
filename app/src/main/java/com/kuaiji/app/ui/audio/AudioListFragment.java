@@ -1,5 +1,6 @@
 package com.kuaiji.app.ui.audio;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,6 +17,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.kuaiji.app.R;
 import com.kuaiji.app.data.local.entity.AudioRecord;
 import com.kuaiji.app.repository.AudioRepository;
+import com.kuaiji.app.ui.detail.AudioDetailActivity;
+import com.kuaiji.app.util.Constants;
 
 import java.util.List;
 
@@ -57,6 +60,17 @@ public class AudioListFragment extends Fragment {
         recyclerView.setAdapter(adapter);
 
         adapter.setOnDeleteClickListener(record -> showDeleteConfirmDialog(record));
+        adapter.setOnSummarizeClickListener(record -> openAudioDetail(record));
+    }
+
+    private void openAudioDetail(AudioRecord record) {
+        Intent intent = new Intent(requireContext(), AudioDetailActivity.class);
+        intent.putExtra(Constants.EXTRA_AUDIO_ID, record.getId());
+        // 如果还没有总结，自动开始总结流程
+        if (!record.hasSummary() && !record.isTranscribing() && !record.isSummarizing()) {
+            intent.putExtra("start_summarize", true);
+        }
+        startActivity(intent);
     }
 
     private void initData() {
@@ -133,6 +147,13 @@ public class AudioListFragment extends Fragment {
         if (isAdded()) {
             loadData();
         }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // 从详情页返回时刷新数据
+        loadData();
     }
 
     @Override

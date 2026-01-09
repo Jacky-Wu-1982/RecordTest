@@ -81,4 +81,30 @@ public interface AudioRecordDao {
      */
     @Query("DELETE FROM audio_records")
     void deleteAll();
+
+    // ========== V3.0 新增方法 - 录音总结相关 ==========
+
+    /**
+     * 更新转录文字
+     */
+    @Query("UPDATE audio_records SET transcript = :transcript, summaryStatus = :status, updatedAt = :updatedAt WHERE id = :id")
+    void updateTranscript(long id, String transcript, String status, long updatedAt);
+
+    /**
+     * 更新总结
+     */
+    @Query("UPDATE audio_records SET summary = :summary, summaryStatus = :status, updatedAt = :updatedAt WHERE id = :id")
+    void updateSummary(long id, String summary, String status, long updatedAt);
+
+    /**
+     * 更新总结状态
+     */
+    @Query("UPDATE audio_records SET summaryStatus = :status, updatedAt = :updatedAt WHERE id = :id")
+    void updateSummaryStatus(long id, String status, long updatedAt);
+
+    /**
+     * 更新总结错误信息
+     */
+    @Query("UPDATE audio_records SET errorMessage = :errorMessage, summaryStatus = :status, updatedAt = :updatedAt WHERE id = :id")
+    void updateSummaryError(long id, String errorMessage, String status, long updatedAt);
 }
